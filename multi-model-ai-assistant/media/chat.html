@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; img-src {{cspSource}} data:; style-src {{cspSource}} 'unsafe-inline'; script-src 'nonce-{{nonce}}';"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZLModel AI</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f14;
+      --bg-elevated: #121821;
+      --bg-panel: #171f2b;
+      --bg-soft: #202938;
+      --bg-hover: rgba(110, 168, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #ebf1f7;
+      --text-muted: #9aa7b7;
+      --text-soft: #758296;
+      --primary: #63a7ff;
+      --primary-strong: #7bb5ff;
+      --success: #38c172;
+      --warning: #e0a93b;
+      --danger: #f56b6b;
+      --shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #0b0f14 0%, #0f141c 100%);
+      color: var(--text);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    button,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: rgba(18, 24, 33, 0.92);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-title {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .icon-btn,
+    .small-btn,
+    .panel-btn,
+    .ghost-btn,
+    .send-btn,
+    .menu-action,
+    .quick-action-btn,
+    .thread-delete-btn {
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+
+    .icon-btn,
+    .thread-delete-btn {
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      color: var(--text-muted);
+    }
+
+    .icon-btn:hover,
+    .thread-delete-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+    }
+
+    .thread-list {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 10px;
+    }
+
+    .thread-empty {
+      padding: 14px;
+      color: var(--text-soft);
+      font-size: 13px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .thread-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 8px;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      background: transparent;
+    }
+
+    .thread-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: var(--border);
+    }
+
+    .thread-item.active {
+      background: rgba(99, 167, 255, 0.12);
+      border-color: rgba(99, 167, 255, 0.28);
+    }
+
+    .thread-switch-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      padding: 0;
+      text-align: left;
+    }
+
+    .thread-badge {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .thread-meta-wrap {
+      min-width: 0;
+    }
+
+    .thread-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .thread-meta {
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .sidebar-panel {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      background: rgba(11, 15, 20, 0.26);
+    }
+
+    .panel-section + .panel-section {
+      margin-top: 16px;
+    }
+
+    .panel-title {
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .panel-status {
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .panel-status.success {
+      color: var(--success);
+    }
+
+    .panel-status.warning {
+      color: var(--warning);
+    }
+
+    .panel-status.error {
+      color: var(--danger);
+    }
+
+    .panel-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .panel-btn,
+    .small-btn,
+    .ghost-btn,
+    .menu-action,
+    .quick-action-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+    }
+
+    .panel-btn,
+    .small-btn,
+    .ghost-btn,
+    .menu-action {
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .panel-btn:hover,
+    .small-btn:hover,
+    .ghost-btn:hover,
+    .menu-action:hover,
+    .quick-action-btn:hover {
+      background: var(--bg-hover);
+      border-color: rgba(99, 167, 255, 0.24);
+    }
+
+    .stage {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      min-width: 0;
+      height: 100vh;
+      background:
+        radial-gradient(circle at top right, rgba(99, 167, 255, 0.12), transparent 28%),
+        radial-gradient(circle at bottom left, rgba(56, 193, 114, 0.08), transparent 24%),
+        linear-gradient(180deg, rgba(11, 15, 20, 0.96) 0%, rgba(15, 20, 28, 0.96) 100%);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(12, 17, 24, 0.72);
+      backdrop-filter: blur(18px);
+    }
+
+    .topbar-left,
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #4d8fff, #36c97c);
+      color: white;
+      font-weight: 800;
+      font-size: 12px;
+      box-shadow: 0 10px 22px rgba(77, 143, 255, 0.28);
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--text-soft);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .model-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(99, 167, 255, 0.12);
+      color: var(--primary-strong);
+      font-size: 12px;
+      border: 1px solid rgba(99, 167, 255, 0.18);
+    }
+
+    .model-select {
+      min-width: 180px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text);
+      outline: none;
+    }
+
+    .small-btn {
+      white-space: nowrap;
+    }
+
+    .canvas {
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+      padding: 22px;
+    }
+
+    .welcome {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 26px 0 40px;
+    }
+
+    .welcome-card {
+      padding: 28px;
+      border-radius: 28px;
+      border: 1px solid var(--border);
+      background:
+        linear-gradient(140deg, rgba(99, 167, 255, 0.12), rgba(56, 193, 114, 0.08)),
+        rgba(18, 24, 33, 0.82);
+      box-shadow: var(--shadow);
+    }
+
+    .welcome-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(99, 167, 255, 0.18);
+      background: rgba(99, 167, 255, 0.08);
+      color: var(--primary-strong);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .welcome-title {
+      margin: 18px 0 10px;
+      font-size: 30px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .welcome-subtitle {
+      margin: 0;
+      color: var(--text-muted);
+      line-height: 1.75;
+      max-width: 760px;
+    }
+
+    .welcome-subtitle code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--primary-strong);
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .quick-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+    }
+
+    .messages {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .message {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      animation: fade-in 0.16s ease;
+    }
+
+    @keyframes fade-in {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .avatar {
+      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .message.user .avatar {
+      background: linear-gradient(135deg, #4f83ff, #7b5cff);
+      color: #fff;
+    }
+
+    .message.assistant .avatar {
+      background: linear-gradient(135deg, #36c97c, #3296ff);
+      color: #fff;
+    }
+
+    .message-main {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+    }
+
+    .message-actions {
+      position: absolute;
+      right: -40px;
+      top: 0;
+      display: flex;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+
+    .message:hover .message-actions,
+    .message-actions:hover {
+      opacity: 1;
+    }
+
+    .message-action-btn {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-soft);
+      font-size: 11px;
+    }
+
+    .message-action-btn:hover {
+      background: rgba(245, 107, 107, 0.14);
+      color: var(--danger);
+    }
+
+    .message-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .message-author {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .message-time,
+    .message-state {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .message-state.pending {
+      color: var(--primary-strong);
+    }
+
+    .message-state.error {
+      color: var(--danger);
+    }
+
+    .message-body {
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(18, 24, 33, 0.88);
+      padding: 14px 16px;
+      overflow: hidden;
+    }
+
+    .message.user .message-body {
+      background: rgba(99, 167, 255, 0.08);
+      border-color: rgba(99, 167, 255, 0.18);
+    }
+
+    .message.assistant.error .message-body {
+      background: rgba(245, 107, 107, 0.08);
+      border-color: rgba(245, 107, 107, 0.18);
+    }
+
+    .text-block {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .text-block code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffd77a;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.92em;
+    }
+
+    .text-block strong {
+      font-weight: 700;
+    }
+
+    .text-block em {
+      font-style: italic;
+    }
+
+    .code-block {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(11, 15, 20, 0.96);
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-lang {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .code-insert-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(99, 167, 255, 0.1);
+      color: var(--primary-strong);
+      font-size: 12px;
+    }
+
+    .code-insert-btn:hover {
+      background: rgba(99, 167, 255, 0.16);
+      border-color: rgba(99, 167, 255, 0.26);
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow: auto;
+    }
+
+    pre code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    .composer-wrap {
+      padding: 18px 22px 22px;
+      border-top: 1px solid var(--border);
+      background: rgba(12, 17, 24, 0.86);
+      backdrop-filter: blur(18px);
+    }
+
+    .composer-card {
+      position: relative;
+      max-width: 920px;
+      margin: 0 auto;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: rgba(18, 24, 33, 0.92);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .composer-card:focus-within {
+      border-color: rgba(99, 167, 255, 0.34);
+      box-shadow: 0 0 0 3px rgba(99, 167, 255, 0.08), var(--shadow);
+    }
+
+    .context-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 16px 0;
+    }
+
+    .context-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .context-chip-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chip-remove-btn {
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      color: var(--text-soft);
+    }
+
+    .chip-remove-btn:hover {
+      background: rgba(245, 107, 107, 0.14);
+      color: var(--danger);
+    }
+
+    .composer-input-wrap {
+      padding: 14px 16px 10px;
+    }
+
+    .composer-input {
+      width: 100%;
+      min-height: 108px;
+      resize: vertical;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .composer-input::placeholder {
+      color: var(--text-soft);
+    }
+
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .composer-left,
+    .composer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-bar {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .status-bar.success {
+      color: var(--success);
+    }
+
+    .status-bar.warning {
+      color: var(--warning);
+    }
+
+    .status-bar.error {
+      color: var(--danger);
+    }
+
+    .send-btn {
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(99, 167, 255, 0.24);
+      background: linear-gradient(135deg, rgba(99, 167, 255, 0.22), rgba(54, 201, 124, 0.18));
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .send-btn:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, rgba(99, 167, 255, 0.28), rgba(54, 201, 124, 0.24));
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      left: 16px;
+      bottom: calc(100% + 10px);
+      width: min(360px, calc(100vw - 64px));
+      padding: 12px;
+      border-radius: 18px;
+      border: 1px solid var(--border-strong);
+      background: rgba(18, 24, 33, 0.98);
+      box-shadow: var(--shadow);
+      display: none;
+      z-index: 20;
+    }
+
+    .dropdown-menu.visible {
+      display: block;
+    }
+
+    .dropdown-title {
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .dropdown-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-hover);
+      border-color: rgba(99, 167, 255, 0.24);
+    }
+
+    .dropdown-item.active {
+      border-color: rgba(99, 167, 255, 0.28);
+      background: rgba(99, 167, 255, 0.12);
+    }
+
+    .dropdown-item-label {
+      font-weight: 700;
+    }
+
+    .dropdown-item-desc {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      margin: 10px 0;
+      background: var(--border);
+    }
+
+    .dropdown-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .menu-action.primary {
+      border-color: rgba(99, 167, 255, 0.24);
+      background: rgba(99, 167, 255, 0.12);
+      color: var(--primary-strong);
+    }
+
+    @media (max-width: 1100px) {
+      .shell {
+        grid-template-columns: 240px minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 860px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .topbar,
+      .canvas,
+      .composer-wrap {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .topbar-left,
+      .topbar-right {
+        justify-content: space-between;
+      }
+
+      .topbar-right {
+        flex-wrap: wrap;
+      }
+
+      .model-select {
+        flex: 1 1 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">会话</span>
+        <button type="button" class="icon-btn" id="sidebarNewChatBtn" title="新建会话">+</button>
+      </div>
+
+      <div class="thread-list" id="threadList"></div>
+    </aside>
+
+    <section class="stage">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand">
+            <div class="brand-mark">ZL</div>
+            <div class="brand-copy">
+              <div class="brand-title">ZLModel AI</div>
+              <div class="brand-subtitle" id="brandSubtitle">像 Codex / Trae 一样结合当前工作区上下文协作</div>
+            </div>
+          </div>
+          <span class="model-pill" id="modelLabel">未选择模型</span>
+        </div>
+
+        <div class="topbar-right">
+          <select id="modelSelect" class="model-select" aria-label="选择模型"></select>
+          <button type="button" class="small-btn" id="newChatBtn">新会话</button>
+          <button type="button" class="small-btn" id="settingsBtn">设置</button>
+        </div>
+      </header>
+
+      <div class="canvas" id="canvas">
+        <section class="welcome" id="welcome">
+          <div class="welcome-card">
+            <h1 class="welcome-title">直接描述你的算法需求</h1>
+            <p class="welcome-subtitle">
+              插件会自动感知当前 VS Code 工作区，结合项目上下文提供智能辅助。支持代码生成、算法优化、数据处理等场景。
+            </p>
+            <div class="quick-actions">
+              <button type="button" class="quick-action-btn" data-command="multiModelAi.generateCode">生成代码</button>
+              <button type="button" class="quick-action-btn" data-command="multiModelAi.addFileToChat">加入当前文件</button>
+              <button type="button" class="quick-action-btn" data-command="multiModelAi.reviewCode">代码审查</button>
+              <button type="button" class="quick-action-btn" data-command="multiModelAi.optimizeCode">优化性能</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="messages hidden" id="messages"></section>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="composer-card" id="composerCard">
+          <div class="context-strip" id="contextStrip"></div>
+
+          <div class="composer-input-wrap">
+            <textarea
+              id="promptInput"
+              class="composer-input"
+              placeholder="直接描述你的需求。插件会自动读取当前工作区和相关文件；Ctrl+Enter 发送。"
+            ></textarea>
+          </div>
+
+          <div class="composer-footer">
+            <div class="composer-left">
+            </div>
+
+            <div class="composer-right">
+              <span class="status-bar" id="statusText">就绪</span>
+              <button type="button" class="send-btn" id="sendBtn">发送</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script nonce="{{nonce}}">
+    const vscode = acquireVsCodeApi();
+
+    const AGENT_LABELS = {
+      chat: "Chat",
+      builder: "Builder",
+      "builder-mcp": "Builder with MCP"
+    };
+
+    const initial = vscode.getState() || {};
+
+    const state = {
+      messages: normalizeMessages(initial.messages),
+      currentModel: typeof initial.currentModel === "string" ? initial.currentModel : "siliconflow",
+      modelOptions: Array.isArray(initial.modelOptions) ? initial.modelOptions : [],
+      currentModelLabel: typeof initial.currentModelLabel === "string" ? initial.currentModelLabel : "",
+      threadContextItems: normalizeContextItems(initial.threadContextItems),
+      agentMode: typeof initial.agentMode === "string" ? initial.agentMode : "chat",
+      threads: normalizeThreads(initial.threads),
+      activeThreadId: typeof initial.activeThreadId === "string" ? initial.activeThreadId : "",
+      executionState: initial.executionState || null,
+      indexStatus: initial.indexStatus || null
+    };
+
+    const elements = {
+      canvas: document.getElementById("canvas"),
+      messages: document.getElementById("messages"),
+      welcome: document.getElementById("welcome"),
+      promptInput: document.getElementById("promptInput"),
+      sendBtn: document.getElementById("sendBtn"),
+      newChatBtn: document.getElementById("newChatBtn"),
+      sidebarNewChatBtn: document.getElementById("sidebarNewChatBtn"),
+      settingsBtn: document.getElementById("settingsBtn"),
+      modelSelect: document.getElementById("modelSelect"),
+      modelLabel: document.getElementById("modelLabel"),
+      statusText: document.getElementById("statusText"),
+      threadList: document.getElementById("threadList"),
+      contextStrip: document.getElementById("contextStrip")
+    };
+
+    function normalizeMessages(messages) {
+      if (!Array.isArray(messages)) {
+        return [];
+      }
+
+      return messages.map((message, index) => ({
+        id: String(message && message.id ? message.id : `message-${index}`),
+        role: message && message.role === "user" ? "user" : "assistant",
+        content: String(message && message.content ? message.content : ""),
+        timestamp: Number(message && message.timestamp ? message.timestamp : Date.now()),
+        pending: Boolean(message && message.pending),
+        error: Boolean(message && message.error)
+      }));
+    }
+
+    function normalizeContextItems(items) {
+      if (!Array.isArray(items)) {
+        return [];
+      }
+
+      return items.map((item, index) => ({
+        id: String(item && item.id ? item.id : `context-${index}`),
+        title: String(item && item.title ? item.title : "上下文"),
+        description: String(item && item.description ? item.description : ""),
+        content: String(item && item.content ? item.content : ""),
+        timestamp: Number(item && item.timestamp ? item.timestamp : Date.now())
+      }));
+    }
+
+    function normalizeThreads(threads) {
+      if (!Array.isArray(threads)) {
+        return [];
+      }
+
+      return threads.map((thread, index) => ({
+        id: String(thread && thread.id ? thread.id : `thread-${index}`),
+        title: String(thread && thread.title ? thread.title : "新会话"),
+        updatedAt: Number(thread && thread.updatedAt ? thread.updatedAt : Date.now())
+      }));
+    }
+
+    function sanitizeForState(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function persistState() {
+      vscode.setState(sanitizeForState({
+        messages: state.messages,
+        currentModel: state.currentModel,
+        modelOptions: state.modelOptions,
+        currentModelLabel: state.currentModelLabel,
+        threadContextItems: state.threadContextItems,
+        agentMode: state.agentMode,
+        threads: state.threads,
+        activeThreadId: state.activeThreadId,
+        executionState: state.executionState,
+        indexStatus: state.indexStatus
+      }));
+    }
+
+    function setStatus(text, type) {
+      elements.statusText.textContent = text;
+      elements.statusText.className = type ? `status-bar ${type}` : "status-bar";
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderInline(text) {
+      let html = escapeHtml(text);
+      html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+      return html.replace(/\n/g, "<br>");
+    }
+
+    function renderTextBlock(text) {
+      return `<div class="text-block">${renderInline(text)}</div>`;
+    }
+
+    function renderCodeBlock(language, code) {
+      const encoded = encodeURIComponent(code);
+      const lang = language || "code";
+      return `
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-lang">${escapeHtml(lang)}</span>
+            <button type="button" class="code-insert-btn" data-action="insert-code" data-code="${encoded}">
+              插入编辑器
+            </button>
+          </div>
+          <pre><code>${escapeHtml(code)}</code></pre>
+        </div>
+      `;
+    }
+
+    function renderMarkdown(input) {
+      const text = String(input || "");
+      const fence = /```([\w-]+)?\n([\s\S]*?)```/g;
+      let html = "";
+      let cursor = 0;
+      let match;
+
+      while ((match = fence.exec(text)) !== null) {
+        const plain = text.slice(cursor, match.index);
+        if (plain) {
+          html += renderTextBlock(plain);
+        }
+        html += renderCodeBlock(match[1] || "", match[2] || "");
+        cursor = match.index + match[0].length;
+      }
+
+      const rest = text.slice(cursor);
+      if (rest) {
+        html += renderTextBlock(rest);
+      }
+
+      return html || renderTextBlock("");
+    }
+
+    function formatTime(timestamp) {
+      try {
+        return new Date(timestamp).toLocaleTimeString("zh-CN", {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch {
+        return "--:--";
+      }
+    }
+
+    function formatDateTime(timestamp) {
+      try {
+        return new Date(timestamp).toLocaleString("zh-CN", {
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch {
+        return "时间未知";
+      }
+    }
+
+    function scrollToBottom() {
+      elements.canvas.scrollTop = elements.canvas.scrollHeight;
+    }
+
+    function renderMessages() {
+      const hasMessages = state.messages.length > 0;
+      elements.welcome.classList.toggle("hidden", hasMessages);
+      elements.messages.classList.toggle("hidden", !hasMessages);
+
+      if (!hasMessages) {
+        elements.messages.innerHTML = "";
+        return;
+      }
+
+      elements.messages.innerHTML = state.messages.map((message) => {
+        const stateText = message.error ? "失败" : message.pending ? "生成中..." : "";
+        const stateClass = message.error ? "error" : message.pending ? "pending" : "";
+        const author = message.role === "user" ? "你" : "ZLModel AI";
+        const isLastMessage = state.messages.indexOf(message) === state.messages.length - 1;
+        const canUndo = message.role === "user" && isLastMessage && !message.pending;
+
+        return `
+          <article class="message ${message.role}${message.error ? " assistant error" : ""}" data-message-id="${escapeHtml(message.id)}">
+            <div class="avatar">${message.role === "user" ? "U" : "AI"}</div>
+            <div class="message-main">
+              <div class="message-head">
+                <span class="message-author">${author}</span>
+                <span class="message-time">${formatTime(message.timestamp)}</span>
+                ${stateText ? `<span class="message-state ${stateClass}">${stateText}</span>` : ""}
+                ${canUndo ? `
+                  <div class="message-actions">
+                    <button type="button" class="message-action-btn" title="撤回消息" data-action="undo-message" data-message-id="${escapeHtml(message.id)}">↩</button>
+                  </div>
+                ` : ""}
+              </div>
+              <div class="message-body">${renderMarkdown(message.content)}</div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      scrollToBottom();
+    }
+
+    function renderModelOptions() {
+      const options = Array.isArray(state.modelOptions) ? state.modelOptions : [];
+      const currentLabel = state.currentModelLabel || options.find((item) => item.type === state.currentModel)?.label || "未选择模型";
+      elements.modelLabel.textContent = currentLabel;
+
+      if (!options.length) {
+        elements.modelSelect.innerHTML = '<option value="">暂无可用模型</option>';
+        elements.modelSelect.disabled = true;
+        return;
+      }
+
+      elements.modelSelect.disabled = false;
+      elements.modelSelect.innerHTML = options.map((option) => {
+        const selected = option.type === state.currentModel ? "selected" : "";
+        const label = `${option.label} / ${option.modelName}`;
+        return `<option value="${escapeHtml(option.type)}" ${selected}>${escapeHtml(label)}</option>`;
+      }).join("");
+    }
+
+    function renderThreads() {
+      if (!state.threads.length) {
+        elements.threadList.innerHTML = '<div class="thread-empty">还没有会话，点击右上角“新会话”开始。</div>';
+        return;
+      }
+
+      elements.threadList.innerHTML = state.threads.map((thread, index) => {
+        const active = thread.id === state.activeThreadId;
+        return `
+          <div class="thread-item${active ? " active" : ""}">
+            <button type="button" class="thread-switch-btn" data-thread-action="switch" data-thread-id="${escapeHtml(thread.id)}">
+              <span class="thread-badge">${index + 1}</span>
+              <span class="thread-meta-wrap">
+                <span class="thread-title">${escapeHtml(thread.title || "新会话")}</span>
+                <span class="thread-meta">${formatDateTime(thread.updatedAt)}</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              class="thread-delete-btn"
+              title="删除会话"
+              data-thread-action="delete"
+              data-thread-id="${escapeHtml(thread.id)}"
+            >
+              ×
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderThreadContext() {
+      if (!state.threadContextItems.length) {
+        elements.contextStrip.innerHTML = "";
+        return;
+      }
+
+      elements.contextStrip.innerHTML = state.threadContextItems.map((item) => {
+        const title = item.description ? `${item.title} · ${item.description}` : item.title;
+        return `
+          <div class="context-chip" title="${escapeHtml(title)}">
+            <span class="context-chip-label">${escapeHtml(item.title)}</span>
+            <button type="button" class="chip-remove-btn" data-action="remove-context" data-context-id="${escapeHtml(item.id)}">×</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderMessages();
+      renderModelOptions();
+      renderThreads();
+      renderThreadContext();
+      persistState();
+    }
+
+    function replaceBootstrap(payload) {
+      state.messages = normalizeMessages(payload && payload.messages);
+      state.threadContextItems = normalizeContextItems(payload && payload.threadContextItems);
+      state.agentMode = typeof payload?.agentMode === "string" ? payload.agentMode : "chat";
+      state.currentModel = typeof payload?.currentModel === "string" ? payload.currentModel : state.currentModel;
+      state.currentModelLabel = typeof payload?.currentModelLabel === "string" ? payload.currentModelLabel : "";
+      state.modelOptions = Array.isArray(payload?.modelOptions) ? payload.modelOptions : [];
+      state.threads = normalizeThreads(payload && payload.threads);
+      state.activeThreadId = typeof payload?.activeThreadId === "string" ? payload.activeThreadId : "";
+      state.executionState = payload?.executionState || null;
+      state.indexStatus = payload?.indexStatus || null;
+      renderAll();
+    }
+
+    function upsertMessage(id, patch) {
+      const index = state.messages.findIndex((message) => message.id === id);
+      const nextMessage = {
+        id,
+        role: "assistant",
+        content: "",
+        timestamp: Date.now(),
+        pending: false,
+        error: false,
+        ...(index >= 0 ? state.messages[index] : {}),
+        ...patch
+      };
+
+      if (index >= 0) {
+        state.messages[index] = nextMessage;
+      } else {
+        state.messages.push(nextMessage);
+      }
+
+      persistState();
+      renderMessages();
+    }
+
+    function appendStreamChunk(id, chunk) {
+      const index = state.messages.findIndex((message) => message.id === id);
+      if (index === -1) {
+        upsertMessage(id, {
+          role: "assistant",
+          content: String(chunk || ""),
+          timestamp: Date.now(),
+          pending: true,
+          error: false
+        });
+        return;
+      }
+
+      state.messages[index] = {
+        ...state.messages[index],
+        content: `${state.messages[index].content || ""}${String(chunk || "")}`,
+        pending: true,
+        error: false
+      };
+
+      persistState();
+      renderMessages();
+    }
+
+    function postRunCommand(command) {
+      vscode.postMessage({
+        type: "run-command",
+        payload: { command }
+      });
+    }
+
+    function sendPrompt() {
+      const text = elements.promptInput.value.trim();
+      if (!text) {
+        setStatus("请输入内容后再发送", "warning");
+        return;
+      }
+
+      vscode.postMessage({
+        type: "send-message",
+        payload: { text }
+      });
+
+      elements.promptInput.value = "";
+      setStatus("请求已发送，等待模型响应...", "warning");
+    }
+
+    function handleIncoming(message) {
+      if (!message || typeof message.type !== "string") {
+        return;
+      }
+
+      switch (message.type) {
+        case "bootstrap":
+          replaceBootstrap(message.payload || {});
+          setStatus("已同步会话状态", "success");
+          return;
+        case "assistant-stream-start":
+          upsertMessage(String(message.payload?.id || `assistant-${Date.now()}`), {
+            role: "assistant",
+            content: "",
+            timestamp: Date.now(),
+            pending: true,
+            error: false
+          });
+          setStatus("模型正在生成回复...", "warning");
+          return;
+        case "assistant-stream-chunk":
+          appendStreamChunk(String(message.payload?.id || ""), String(message.payload?.chunk || ""));
+          return;
+        case "assistant-stream-end":
+          upsertMessage(String(message.payload?.id || ""), {
+            content: typeof message.payload?.content === "string"
+              ? message.payload.content
+              : state.messages.find((item) => item.id === String(message.payload?.id || ""))?.content || "",
+            pending: false,
+            error: false
+          });
+          setStatus("回复已完成", "success");
+          return;
+        case "assistant-stream-error":
+          upsertMessage(String(message.payload?.id || `assistant-error-${Date.now()}`), {
+            role: "assistant",
+            content: String(message.payload?.content || "请求失败"),
+            timestamp: Date.now(),
+            pending: false,
+            error: true
+          });
+          setStatus("请求失败", "error");
+          return;
+        case "chat-cleared":
+          state.messages = [];
+          state.executionState = null;
+          renderMessages();
+          persistState();
+          setStatus("当前会话消息已清空", "success");
+          return;
+        case "message-undone":
+          const undoneId = String(message.payload?.messageId || "");
+          if (undoneId) {
+            state.messages = state.messages.filter((m) => m.id !== undoneId);
+            renderMessages();
+            persistState();
+            setStatus("消息已撤回", "success");
+          }
+          return;
+        case "thread-reset":
+          state.messages = [];
+          state.threadContextItems = [];
+          state.executionState = null;
+          renderMessages();
+          renderThreadContext();
+          persistState();
+          setStatus("已创建新会话", "success");
+          return;
+        case "thread-context-updated":
+          state.threadContextItems = normalizeContextItems(message.payload?.items);
+          renderThreadContext();
+          persistState();
+          setStatus(state.threadContextItems.length ? "线程上下文已更新" : "线程上下文已清空", "success");
+          return;
+        case "agent-mode-changed":
+          state.agentMode = typeof message.payload?.mode === "string" ? message.payload.mode : state.agentMode;
+          persistState();
+          setStatus(`已切换到 ${AGENT_LABELS[state.agentMode] || state.agentMode}`, "success");
+          return;
+        case "model-changed":
+          state.currentModel = typeof message.payload?.currentModel === "string" ? message.payload.currentModel : state.currentModel;
+          state.currentModelLabel = typeof message.payload?.currentModelLabel === "string" ? message.payload.currentModelLabel : state.currentModelLabel;
+          state.modelOptions = Array.isArray(message.payload?.modelOptions) ? message.payload.modelOptions : state.modelOptions;
+          renderModelOptions();
+          persistState();
+          setStatus(`模型已切换为 ${state.currentModelLabel || state.currentModel}`, "success");
+          return;
+        case "index-status-updated":
+          state.indexStatus = message.payload?.indexStatus || null;
+          persistState();
+          setStatus("项目索引状态已更新", "success");
+          return;
+        case "execution-state-updated":
+          state.executionState = message.payload?.executionState || null;
+          persistState();
+          return;
+        case "info":
+          setStatus(String(message.payload?.message || "操作成功"), "success");
+          return;
+        case "error":
+          setStatus(String(message.payload?.message || "发生错误"), "error");
+          return;
+        default:
+          return;
+      }
+    }
+
+    elements.sendBtn.addEventListener("click", sendPrompt);
+
+    elements.promptInput.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        sendPrompt();
+      }
+    });
+
+    elements.newChatBtn.addEventListener("click", () => {
+      vscode.postMessage({ type: "new-chat" });
+    });
+
+    elements.sidebarNewChatBtn.addEventListener("click", () => {
+      vscode.postMessage({ type: "new-chat" });
+    });
+
+    elements.settingsBtn.addEventListener("click", () => {
+      vscode.postMessage({ type: "open-settings" });
+    });
+
+    elements.modelSelect.addEventListener("change", (event) => {
+      const modelType = event.target && event.target.value ? String(event.target.value) : "";
+      if (!modelType) {
+        return;
+      }
+
+      vscode.postMessage({
+        type: "switch-model",
+        payload: { modelType }
+      });
+      setStatus("正在切换模型...", "warning");
+    });
+
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) {
+        return;
+      }
+
+      const codeInsert = target.closest("[data-action='insert-code']");
+      if (codeInsert) {
+        const code = decodeURIComponent(codeInsert.getAttribute("data-code") || "");
+        vscode.postMessage({
+          type: "insert-code",
+          payload: { code }
+        });
+        return;
+      }
+
+      const removeContext = target.closest("[data-action='remove-context']");
+      if (removeContext) {
+        const id = removeContext.getAttribute("data-context-id") || "";
+        if (id) {
+          vscode.postMessage({
+            type: "remove-thread-context",
+            payload: { id }
+          });
+        }
+        return;
+      }
+
+      const undoMessage = target.closest("[data-action='undo-message']");
+      if (undoMessage) {
+        const messageId = undoMessage.getAttribute("data-message-id") || "";
+        if (messageId) {
+          vscode.postMessage({
+            type: "undo-message",
+            payload: { messageId }
+          });
+          setStatus("正在撤回消息...", "warning");
+        }
+        return;
+      }
+
+      const agentMode = target.closest("[data-agent-mode]");
+      if (agentMode) {
+        const mode = agentMode.getAttribute("data-agent-mode");
+        if (mode) {
+          vscode.postMessage({
+            type: "switch-agent-mode",
+            payload: { mode }
+          });
+        }
+        return;
+      }
+
+      const runCommand = target.closest("[data-command]");
+      if (runCommand) {
+        const command = runCommand.getAttribute("data-command");
+        if (command) {
+          postRunCommand(command);
+        }
+        return;
+      }
+
+      const threadAction = target.closest("[data-thread-action]");
+      if (threadAction) {
+        const action = threadAction.getAttribute("data-thread-action");
+        const threadId = threadAction.getAttribute("data-thread-id");
+        if (action === "switch" && threadId) {
+          vscode.postMessage({
+            type: "switch-thread",
+            payload: { threadId }
+          });
+          setStatus("正在切换会话...", "warning");
+        } else if (action === "delete" && threadId) {
+          vscode.postMessage({
+            type: "delete-thread",
+            payload: { threadId }
+          });
+          setStatus("正在删除会话...", "warning");
+        }
+        return;
+      }
+
+    });
+
+    window.addEventListener("message", (event) => {
+      handleIncoming(event.data);
+    });
+
+    renderAll();
+    setStatus("界面已就绪", "success");
+    vscode.postMessage({ type: "ready" });
+  </script>
+</body>
+</html>

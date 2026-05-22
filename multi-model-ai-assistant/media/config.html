@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {{cspSource}} 'unsafe-inline'; script-src 'nonce-{{nonce}}';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZLModel AI 设置</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #21262d;
+      --bg-overlay: #30363d;
+      --bg-hover: rgba(240, 246, 252, 0.08);
+      --border-default: rgba(240, 246, 252, 0.1);
+      --border-muted: rgba(240, 246, 252, 0.06);
+      --text-primary: #e6edf3;
+      --text-muted: #8b949e;
+      --text-subtle: #6e7681;
+      --accent-primary: #58a6ff;
+      --accent-success: #3fb950;
+      --accent-warning: #d29922;
+      --accent-danger: #f85149;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .layout {
+      display: grid;
+      gap: 16px;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xl);
+      background: var(--bg-secondary);
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-content {
+      flex: 1;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-overlay);
+      border-color: var(--border-muted);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: white;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: #4895e6;
+      border-color: #4895e6;
+      box-shadow: 0 4px 12px rgba(88, 166, 255, 0.3);
+    }
+
+    button.danger {
+      background: rgba(248, 81, 73, 0.15);
+      border-color: rgba(248, 81, 73, 0.3);
+      color: var(--accent-danger);
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: rgba(248, 81, 73, 0.25);
+      border-color: rgba(248, 81, 73, 0.5);
+    }
+
+    button.small {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .status {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-muted);
+    }
+
+    .status.success {
+      color: var(--accent-success);
+      background: rgba(63, 185, 80, 0.1);
+      border-color: rgba(63, 185, 80, 0.2);
+    }
+
+    .status.error {
+      color: var(--accent-danger);
+      background: rgba(248, 81, 73, 0.1);
+      border-color: rgba(248, 81, 73, 0.2);
+    }
+
+    .status.warning {
+      color: var(--accent-warning);
+      background: rgba(210, 153, 34, 0.1);
+      border-color: rgba(210, 153, 34, 0.2);
+    }
+
+    .card {
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xl);
+      background: var(--bg-secondary);
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+      transition: all 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-muted);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .card-description {
+      font-size: 12px;
+      color: var(--text-subtle);
+      margin-top: 4px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .form-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-group label .required {
+      color: var(--accent-danger);
+      font-size: 10px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      min-height: 42px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.1);
+    }
+
+    input::placeholder {
+      color: var(--text-subtle);
+    }
+
+    .provider-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .provider-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-primary), transparent);
+    }
+
+    .provider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .provider-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .provider-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .provider-siliconflow .provider-icon {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    }
+
+    .provider-openai .provider-icon {
+      background: linear-gradient(135deg, #10a37f, #06b6d4);
+    }
+
+    .provider-claude .provider-icon {
+      background: linear-gradient(135deg, #ff6b35, #f7c59f);
+    }
+
+    .provider-gemini .provider-icon {
+      background: linear-gradient(135deg, #4285f4, #ea4335);
+    }
+
+    .provider-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .connection-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-tertiary);
+      color: var(--text-muted);
+    }
+
+    .connection-status.connected {
+      background: rgba(63, 185, 80, 0.15);
+      color: var(--accent-success);
+    }
+
+    .connection-status.connecting {
+      background: rgba(210, 153, 34, 0.15);
+      color: var(--accent-warning);
+    }
+
+    .connection-status.failed {
+      background: rgba(248, 81, 73, 0.15);
+      color: var(--accent-danger);
+    }
+
+    .connection-status .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .connection-status.connecting .dot {
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-default);
+      margin: 16px 0;
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: var(--text-subtle);
+      padding: 8px 12px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-md);
+      margin-top: 8px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 4px;
+      height: 12px;
+      border-radius: 2px;
+      background: var(--accent-primary);
+    }
+
+    @media (max-width: 768px) {
+      .layout {
+        padding: 16px;
+      }
+
+      .hero {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .hero-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="hero">
+      <div class="hero-content">
+        <h1>ZLModel AI 设置</h1>
+        <p>统一管理 SiliconFlow、OpenAI、Claude Sonnet 与 Gemini。保存后会立即持久化到 VS Code 设置中；若检测到本机 Codex 的 OpenAI 配置，也会自动作为默认回填。</p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="primary" id="saveBtn">保存配置</button>
+        <button type="button" class="danger" id="resetBtn">重置为默认</button>
+      </div>
+    </div>
+
+    <div class="status" id="statusText">等待配置加载</div>
+
+    <section class="card">
+      <div class="section-title">通用参数</div>
+      <div class="grid">
+        <div class="form-group">
+          <label>当前默认模型</label>
+          <select id="defaultModelType">
+            <option value="siliconflow">SiliconFlow</option>
+            <option value="openai">OpenAI</option>
+            <option value="claude">Claude Sonnet</option>
+            <option value="gemini">Gemini</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>温度系数</label>
+          <input id="temperature" type="number" min="0" max="2" step="0.1" placeholder="0.7" />
+        </div>
+        <div class="form-group">
+          <label>最大令牌数</label>
+          <input id="maxTokens" type="number" min="128" max="32768" step="1" placeholder="4096" />
+        </div>
+        <div class="form-group">
+          <label>上下文条数</label>
+          <input id="contextCount" type="number" min="1" max="50" step="1" placeholder="10" />
+        </div>
+        <div class="form-group">
+          <label>请求超时（毫秒）</label>
+          <input id="requestTimeoutMs" type="number" min="5000" max="300000" step="1000" placeholder="60000" />
+        </div>
+        <div class="form-group">
+          <label>启动后自动打开对话面板</label>
+          <select id="openOnStartup">
+            <option value="true">开启</option>
+            <option value="false">关闭</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">项目规则</div>
+      <div class="grid">
+        <div class="form-group">
+          <label>启用工作区规则文件</label>
+          <select id="workspaceRules.enabled">
+            <option value="true">开启</option>
+            <option value="false">关闭</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>规则文件路径</label>
+          <input id="workspaceRules.filePath" type="text" placeholder=".rules" />
+        </div>
+        <div class="form-group">
+          <label>补全时注入规则</label>
+          <select id="workspaceRules.includeInCompletions">
+            <option value="true">开启</option>
+            <option value="false">关闭</option>
+          </select>
+        </div>
+      </div>
+      <div class="hint-text">
+        项目规则文件包含代码风格、架构规范等约束，智能体会在生成代码时参考这些规则。
+      </div>
+    </section>
+
+    <section class="card provider-card provider-siliconflow">
+      <div class="provider-head">
+        <div class="provider-name">
+          <div class="provider-icon">SF</div>
+          <h2>SiliconFlow</h2>
+        </div>
+        <div class="provider-actions">
+          <span class="connection-status" id="statusSiliconflow">
+            <span class="dot"></span>
+            未测试
+          </span>
+          <button type="button" class="small" data-test-provider="siliconflow">测试连接</button>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="form-group">
+          <label>API 密钥 <span class="required">*</span></label>
+          <input id="siliconflow.apiKey" type="password" placeholder="sk-..." />
+        </div>
+        <div class="form-group">
+          <label>接口地址</label>
+          <input id="siliconflow.baseUrl" type="text" placeholder="https://api.siliconflow.cn" />
+        </div>
+        <div class="form-group">
+          <label>模型名称</label>
+          <input id="siliconflow.modelName" type="text" placeholder="Qwen/Qwen2-72B-Instruct" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card provider-card provider-openai">
+      <div class="provider-head">
+        <div class="provider-name">
+          <div class="provider-icon">O</div>
+          <h2>OpenAI</h2>
+        </div>
+        <div class="provider-actions">
+          <span class="connection-status" id="statusOpenai">
+            <span class="dot"></span>
+            未测试
+          </span>
+          <button type="button" class="small" data-test-provider="openai">测试连接</button>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="form-group">
+          <label>API 密钥 <span class="required">*</span></label>
+          <input id="openai.apiKey" type="password" placeholder="sk-..." />
+        </div>
+        <div class="form-group">
+          <label>接口地址</label>
+          <input id="openai.baseUrl" type="text" placeholder="https://api.openai.com/v1" />
+        </div>
+        <div class="form-group">
+          <label>模型名称</label>
+          <input id="openai.modelName" type="text" placeholder="gpt-4o" />
+        </div>
+        <div class="form-group">
+          <label>API 风格</label>
+          <select id="openai.apiStyle">
+            <option value="chat-completions">Chat Completions</option>
+            <option value="responses">Responses</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card provider-card provider-claude">
+      <div class="provider-head">
+        <div class="provider-name">
+          <div class="provider-icon">C</div>
+          <h2>Claude Sonnet</h2>
+        </div>
+        <div class="provider-actions">
+          <span class="connection-status" id="statusClaude">
+            <span class="dot"></span>
+            未测试
+          </span>
+          <button type="button" class="small" data-test-provider="claude">测试连接</button>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="form-group">
+          <label>API 密钥 <span class="required">*</span></label>
+          <input id="claude.apiKey" type="password" placeholder="sk-..." />
+        </div>
+        <div class="form-group">
+          <label>接口地址</label>
+          <input id="claude.baseUrl" type="text" placeholder="https://api.anthropic.com/v1" />
+        </div>
+        <div class="form-group">
+          <label>模型名称</label>
+          <input id="claude.modelName" type="text" placeholder="claude-3-5-sonnet-20240620" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card provider-card provider-gemini">
+      <div class="provider-head">
+        <div class="provider-name">
+          <div class="provider-icon">G</div>
+          <h2>Gemini</h2>
+        </div>
+        <div class="provider-actions">
+          <span class="connection-status" id="statusGemini">
+            <span class="dot"></span>
+            未测试
+          </span>
+          <button type="button" class="small" data-test-provider="gemini">测试连接</button>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="form-group">
+          <label>API 密钥 <span class="required">*</span></label>
+          <input id="gemini.apiKey" type="password" placeholder="AIza..." />
+        </div>
+        <div class="form-group">
+          <label>接口地址</label>
+          <input id="gemini.baseUrl" type="text" placeholder="https://generativelanguage.googleapis.com/v1" />
+        </div>
+        <div class="form-group">
+          <label>模型名称</label>
+          <input id="gemini.modelName" type="text" placeholder="gemini-1.5-pro" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script nonce="{{nonce}}">
+    const vscode = acquireVsCodeApi();
+    let latestSettings = null;
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function setStatus(text, type = "") {
+      const node = $("statusText");
+      node.textContent = text;
+      node.className = type ? `status ${type}` : "status";
+    }
+
+    function setConnectionStatus(provider, status, success) {
+      const node = $(`status${provider.charAt(0).toUpperCase() + provider.slice(1)}`);
+      if (!node) return;
+      
+      if (status === "connecting") {
+        node.className = "connection-status connecting";
+        node.innerHTML = '<span class="dot"></span> 测试中...';
+      } else if (success) {
+        node.className = "connection-status connected";
+        node.innerHTML = '<span class="dot"></span> 已连接';
+      } else {
+        node.className = "connection-status failed";
+        node.innerHTML = '<span class="dot"></span> 连接失败';
+      }
+    }
+
+    function applySettings(settings) {
+      latestSettings = settings;
+      $("defaultModelType").value = settings.defaultModelType;
+      $("temperature").value = String(settings.commonParams.temperature);
+      $("maxTokens").value = String(settings.commonParams.maxTokens);
+      $("contextCount").value = String(settings.commonParams.contextCount);
+      $("requestTimeoutMs").value = String(settings.commonParams.requestTimeoutMs);
+      $("openOnStartup").value = String(settings.ui?.openOnStartup ?? true);
+      $("workspaceRules.enabled").value = String(settings.workspaceRules?.enabled ?? true);
+      $("workspaceRules.filePath").value = settings.workspaceRules?.filePath || ".rules";
+      $("workspaceRules.includeInCompletions").value = String(settings.workspaceRules?.includeInCompletions ?? true);
+
+      ["siliconflow", "openai", "claude", "gemini"].forEach((provider) => {
+        $(`${provider}.apiKey`).value = settings[provider].apiKey || "";
+        $(`${provider}.baseUrl`).value = settings[provider].baseUrl || "";
+        $(`${provider}.modelName`).value = settings[provider].modelName || "";
+        if ($(`${provider}.apiStyle`)) {
+          $(`${provider}.apiStyle`).value = settings[provider].apiStyle || "chat-completions";
+        }
+      });
+      setStatus("配置已加载");
+    }
+
+    function readSettingsFromForm() {
+      const readNumber = (id, fallback, options = {}) => {
+        const raw = $(id).value.trim();
+        if (!raw) {
+          return fallback;
+        }
+
+        const parsed = Number(raw);
+        if (!Number.isFinite(parsed)) {
+          return fallback;
+        }
+
+        const min = typeof options.min === "number" ? options.min : -Infinity;
+        const max = typeof options.max === "number" ? options.max : Infinity;
+        if (parsed < min || parsed > max) {
+          return fallback;
+        }
+
+        return options.integer ? Math.trunc(parsed) : parsed;
+      };
+
+      return {
+        defaultModelType: $("defaultModelType").value,
+        ui: {
+          openOnStartup: $("openOnStartup").value === "true"
+        },
+        workspaceRules: {
+          enabled: $("workspaceRules.enabled").value === "true",
+          filePath: $("workspaceRules.filePath").value.trim() || ".rules",
+          includeInCompletions: $("workspaceRules.includeInCompletions").value === "true"
+        },
+        commonParams: {
+          temperature: readNumber("temperature", 0.7, { min: 0, max: 2 }),
+          maxTokens: readNumber("maxTokens", 4096, { min: 128, max: 32768, integer: true }),
+          contextCount: readNumber("contextCount", 15, { min: 1, max: 50, integer: true }),
+          requestTimeoutMs: readNumber("requestTimeoutMs", 60000, { min: 5000, max: 300000, integer: true })
+        },
+        siliconflow: {
+          apiKey: $("siliconflow.apiKey").value.trim(),
+          baseUrl: $("siliconflow.baseUrl").value.trim(),
+          modelName: $("siliconflow.modelName").value.trim(),
+          apiStyle: "chat-completions"
+        },
+        openai: {
+          apiKey: $("openai.apiKey").value.trim(),
+          baseUrl: $("openai.baseUrl").value.trim(),
+          modelName: $("openai.modelName").value.trim(),
+          apiStyle: $("openai.apiStyle").value
+        },
+        claude: {
+          apiKey: $("claude.apiKey").value.trim(),
+          baseUrl: $("claude.baseUrl").value.trim(),
+          modelName: $("claude.modelName").value.trim(),
+          apiStyle: "chat-completions"
+        },
+        gemini: {
+          apiKey: $("gemini.apiKey").value.trim(),
+          baseUrl: $("gemini.baseUrl").value.trim(),
+          modelName: $("gemini.modelName").value.trim(),
+          apiStyle: "chat-completions"
+        }
+      };
+    }
+
+    $("saveBtn").addEventListener("click", () => {
+      vscode.postMessage({
+        type: "save-settings",
+        payload: {
+          settings: readSettingsFromForm()
+        }
+      });
+      setStatus("保存中...");
+    });
+
+    $("resetBtn").addEventListener("click", () => {
+      vscode.postMessage({
+        type: "reset-settings"
+      });
+      setStatus("已发送重置请求");
+    });
+
+    document.querySelectorAll("[data-test-provider]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const provider = button.getAttribute("data-test-provider");
+        setConnectionStatus(provider, "connecting", null);
+        vscode.postMessage({
+          type: "test-connection",
+          payload: {
+            modelType: provider,
+            settings: readSettingsFromForm()
+          }
+        });
+        setStatus(`正在测试 ${provider} 连接...`, "warning");
+      });
+    });
+
+    window.addEventListener("message", (event) => {
+      const message = event.data;
+      const payload = message.payload || {};
+
+      switch (message.type) {
+        case "bootstrap":
+          applySettings(payload.settings);
+          break;
+        case "saved":
+          latestSettings = payload.settings || latestSettings;
+          setStatus(payload.message || "配置已保存", "success");
+          break;
+        case "reset":
+          applySettings(payload.settings);
+          setStatus("已恢复默认配置", "success");
+          break;
+        case "test-result":
+          setConnectionStatus(payload.modelType, "done", payload.success);
+          setStatus(payload.message, payload.success ? "success" : "error");
+          break;
+        case "error":
+          setStatus(payload.message || "发生错误", "error");
+          break;
+        default:
+          break;
+      }
+    });
+
+    vscode.postMessage({ type: "ready" });
+  </script>
+</body>
+</html>

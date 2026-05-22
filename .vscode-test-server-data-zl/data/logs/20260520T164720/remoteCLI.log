@@ -1,0 +1,6 @@
+2026-05-20 16:47:20.593 [info] Started initializing default profile extensions in extensions installation folder. file:///home/zzmj/zph/.vscode-test-exts-zl
+2026-05-20 16:47:20.695 [info] Completed initializing default profile extensions in extensions installation folder. file:///home/zzmj/zph/.vscode-test-exts-zl
+2026-05-20 16:47:20.737 [info] Installing extension: local.zlmodel-ai-assistant {"isMachineScoped":false,"installPreReleaseVersion":false,"donotIncludePackAndDependencies":false,"installGivenVersion":true,"isApplicationScoped":false,"profileLocation":{"$mid":1,"fsPath":"/home/zzmj/zph/.vscode-test-exts-zl/extensions.json","external":"file:///home/zzmj/zph/.vscode-test-exts-zl/extensions.json","path":"/home/zzmj/zph/.vscode-test-exts-zl/extensions.json","scheme":"file"},"productVersion":{"version":"1.108.2","date":"2026-01-21T13:52:09.270Z"}}
+2026-05-20 16:47:20.843 [info] Extracted extension to file:///home/zzmj/zph/.vscode-test-exts-zl/local.zlmodel-ai-assistant-0.1.0: local.zlmodel-ai-assistant
+2026-05-20 16:47:20.852 [info] Renamed to /home/zzmj/zph/.vscode-test-exts-zl/local.zlmodel-ai-assistant-0.1.0
+2026-05-20 16:47:20.866 [info] Extension installed successfully: local.zlmodel-ai-assistant file:///home/zzmj/zph/.vscode-test-exts-zl/extensions.json

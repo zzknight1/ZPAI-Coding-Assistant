@@ -1,0 +1,1 @@
+{"version":3,"file":"chat-open.js","sourceRoot":"","sources":["../../src/utils/chat-open.ts"],"names":[],"mappings":";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;AAMA,sDAKC;AAXD,+CAAiC;AACjC,6CAG2B;AAEpB,KAAK,UAAU,qBAAqB;IACzC,MAAM,MAAM,CAAC,QAAQ,CAAC,cAAc,CAClC,4BAA4B,mCAA2B,EAAE,CAC1D,CAAC;IACF,MAAM,MAAM,CAAC,QAAQ,CAAC,cAAc,CAAC,GAAG,8BAAsB,QAAQ,CAAC,CAAC;AAC1E,CAAC"}

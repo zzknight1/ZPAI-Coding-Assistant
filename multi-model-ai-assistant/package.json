@@ -1,0 +1,621 @@
+{
+  "name": "zlmodel-ai-assistant",
+  "displayName": "ZLModel AI",
+  "description": "一款仿 Trae 风格的 VS Code 编码助手，支持硅基流动、OpenAI、Claude Sonnet 和 Gemini 多模型切换。",
+  "version": "0.1.5",
+  "publisher": "local",
+  "repository": {
+    "type": "git",
+    "url": "https://example.com/local/zlmodel-ai.git"
+  },
+  "engines": {
+    "vscode": "^1.92.0"
+  },
+  "categories": [
+    "Machine Learning",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "assistant",
+    "coding",
+    "chat",
+    "completion",
+    "openai",
+    "claude",
+    "gemini",
+    "siliconflow",
+    "trae"
+  ],
+  "main": "dist/extension.js",
+  "activationEvents": [
+    "onView:multiModelAi.chatSecondaryView",
+    "onStartupFinished",
+    "onCommand:multiModelAi.openChatPanel",
+    "onCommand:multiModelAi.openSetting",
+    "onCommand:multiModelAi.switchModel",
+    "onCommand:multiModelAi.clearChatHistory",
+    "onCommand:multiModelAi.newChat",
+    "onCommand:multiModelAi.testApiConnect",
+    "onCommand:multiModelAi.generateCode",
+    "onCommand:multiModelAi.explainCode",
+    "onCommand:multiModelAi.refactorCode",
+    "onCommand:multiModelAi.generateComments",
+    "onCommand:multiModelAi.generateUnitTests",
+    "onCommand:multiModelAi.fixCode",
+    "onCommand:multiModelAi.addSelectionToChat",
+    "onCommand:multiModelAi.addFileToChat",
+    "onCommand:multiModelAi.addWorkspaceSummaryToChat",
+    "onCommand:multiModelAi.readProjectFile",
+    "onCommand:multiModelAi.openProjectRules",
+    "onCommand:multiModelAi.createProject",
+    "onCommand:multiModelAi.planProject",
+    "onCommand:multiModelAi.rebuildProjectIndex",
+    "onCommand:multiModelAi.searchProjectContext",
+    "onCommand:multiModelAi.reviewCode",
+    "onCommand:multiModelAi.generateApiDocs",
+    "onCommand:multiModelAi.analyzePerformance",
+    "onCommand:multiModelAi.auditSecurity",
+    "onCommand:multiModelAi.batchRefactor",
+    "onCommand:multiModelAi.batchAddComments",
+    "onCommand:multiModelAi.batchFixCode",
+    "onCommand:multiModelAi.batchGenerateTests",
+    "onCommand:multiModelAi.batchGenerateDocs",
+    "onCommand:multiModelAi.generateCommitMessage",
+    "onCommand:multiModelAi.reviewPullRequest",
+    "onCommand:multiModelAi.generateReleaseNotes"
+  ],
+  "files": [
+    "dist/**",
+    "media/**",
+    "README.md",
+    "LICENSE",
+    "package.json"
+  ],
+  "scripts": {
+    "compile": "scripts\\run-with-npm-node.cmd scripts/compile-extension.cjs",
+    "compile:tests": "scripts\\run-with-npm-node.cmd scripts/compile-tests.cjs",
+    "test": "scripts\\run-with-npm-node.cmd scripts/compile-tests.cjs && scripts\\run-with-npm-node.cmd dist-test/test/run-tests-bootstrap.js",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile",
+    "package": "vsce package"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "secondarySidebar": [
+        {
+          "id": "multiModelAiSecondary",
+          "title": "ZLModel AI",
+          "icon": "media/sidebar-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "multiModelAiSecondary": [
+        {
+          "type": "webview",
+          "id": "multiModelAi.chatSecondaryView",
+          "name": "ZLModel AI"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "multiModelAi.openChatPanel",
+        "title": "ZLModel AI: 打开聊天面板",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.openSetting",
+        "title": "ZLModel AI: 打开设置",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.switchModel",
+        "title": "ZLModel AI: 切换模型",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.clearChatHistory",
+        "title": "ZLModel AI: 清空聊天记录",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.newChat",
+        "title": "ZLModel AI: 新建会话",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.testApiConnect",
+        "title": "ZLModel AI: 测试接口连接",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.generateCode",
+        "title": "生成代码",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.explainCode",
+        "title": "解释代码",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.refactorCode",
+        "title": "重构代码",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.generateComments",
+        "title": "生成注释",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.generateUnitTests",
+        "title": "生成单元测试",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.fixCode",
+        "title": "修复代码",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.addSelectionToChat",
+        "title": "添加选中代码到对话",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.addFileToChat",
+        "title": "添加当前文件到对话",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.addWorkspaceSummaryToChat",
+        "title": "添加项目摘要到对话",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.readProjectFile",
+        "title": "读取项目文件到对话",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.addProjectRulesToChat",
+        "title": "添加项目规则到对话",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.openProjectRules",
+        "title": "打开项目规则文件",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.createProject",
+        "title": "创建项目骨架",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.planProject",
+        "title": "生成项目规划",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.rebuildProjectIndex",
+        "title": "重建项目索引",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.searchProjectContext",
+        "title": "搜索项目上下文",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.reviewCode",
+        "title": "代码审查",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.generateApiDocs",
+        "title": "生成 API 文档",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.analyzePerformance",
+        "title": "性能分析",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.auditSecurity",
+        "title": "安全审计",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.batchRefactor",
+        "title": "批量重构",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.batchAddComments",
+        "title": "批量添加注释",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.batchFixCode",
+        "title": "批量修复代码",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.batchGenerateTests",
+        "title": "批量生成测试",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.batchGenerateDocs",
+        "title": "批量生成文档",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.generateCommitMessage",
+        "title": "生成提交消息",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.reviewPullRequest",
+        "title": "审查 Pull Request",
+        "category": "ZLModel AI"
+      },
+      {
+        "command": "multiModelAi.generateReleaseNotes",
+        "title": "生成发布说明",
+        "category": "ZLModel AI"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "multiModelAi.submenu",
+        "label": "ZLModel AI"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "multiModelAi.submenu",
+          "when": "!editorReadonly && editorHasSelection",
+          "group": "navigation@1"
+        },
+        {
+          "command": "multiModelAi.addSelectionToChat",
+          "when": "resourceScheme == file && editorHasSelection",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "multiModelAi.addFileToChat",
+          "when": "resourceScheme == file",
+          "group": "navigation@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "multiModelAi.readProjectFile",
+          "when": "resourceScheme == file",
+          "group": "navigation@1"
+        },
+        {
+          "command": "multiModelAi.addProjectRulesToChat",
+          "when": "explorerViewletVisible",
+          "group": "navigation@2"
+        }
+      ],
+      "multiModelAi.submenu": [
+        {
+          "command": "multiModelAi.explainCode",
+          "when": "!editorReadonly && editorHasSelection",
+          "group": "1_main"
+        },
+        {
+          "command": "multiModelAi.refactorCode",
+          "when": "!editorReadonly && editorHasSelection",
+          "group": "1_main"
+        },
+        {
+          "command": "multiModelAi.reviewCode",
+          "when": "!editorReadonly && editorHasSelection",
+          "group": "1_main"
+        },
+        {
+          "command": "multiModelAi.generateComments",
+          "when": "!editorReadonly && editorHasSelection",
+          "group": "2_docs"
+        },
+        {
+          "command": "multiModelAi.generateApiDocs",
+          "when": "!editorReadonly && editorHasSelection",
+          "group": "2_docs"
+        },
+        {
+          "command": "multiModelAi.generateUnitTests",
+          "when": "!editorReadonly && editorHasSelection",
+          "group": "3_test"
+        },
+        {
+          "command": "multiModelAi.fixCode",
+          "when": "!editorReadonly && editorHasSelection",
+          "group": "4_fix"
+        },
+        {
+          "command": "multiModelAi.auditSecurity",
+          "when": "!editorReadonly && editorHasSelection",
+          "group": "4_fix"
+        },
+        {
+          "command": "multiModelAi.analyzePerformance",
+          "when": "!editorReadonly && editorHasSelection",
+          "group": "5_perf"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "multiModelAi.newChat",
+          "when": "view == multiModelAi.chatSecondaryView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "multiModelAi.openSetting",
+          "when": "view == multiModelAi.chatSecondaryView",
+          "group": "navigation@2"
+        }
+      ],
+      "webview/context": [
+        {
+          "command": "multiModelAi.newChat",
+          "when": "webviewId == 'multiModelAi.chatSecondaryView'"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "multiModelAi.openChatPanel",
+        "key": "ctrl+u",
+        "mac": "cmd+u"
+      },
+      {
+        "command": "multiModelAi.refactorCode",
+        "key": "ctrl+shift+i",
+        "mac": "cmd+shift+i",
+        "when": "editorTextFocus && editorHasSelection"
+      },
+      {
+        "command": "multiModelAi.explainCode",
+        "key": "ctrl+shift+e",
+        "mac": "cmd+shift+e",
+        "when": "editorTextFocus && editorHasSelection"
+      }
+    ],
+    "languages": [
+      {
+        "id": "zlmodel-rules",
+        "aliases": [
+          "ZLModel Rules"
+        ],
+        "extensions": [
+          ".rules"
+        ]
+      }
+    ],
+    "configuration": {
+      "title": "ZLModel AI",
+      "properties": {
+        "multiModelAi": {
+          "type": "object",
+          "default": {
+          "defaultModelType": "siliconflow",
+          "ui": {
+              "openOnStartup": true
+            },
+            "workspaceRules": {
+              "enabled": true,
+              "filePath": ".rules",
+              "includeInCompletions": true
+            },
+            "commonParams": {
+              "temperature": 0.7,
+              "maxTokens": 4096,
+              "contextCount": 15,
+              "requestTimeoutMs": 60000
+            },
+            "siliconflow": {
+              "apiKey": "",
+              "baseUrl": "https://api.siliconflow.cn/v1",
+              "modelName": "deepseek-ai/DeepSeek-V3",
+              "apiStyle": "chat-completions"
+            },
+            "openai": {
+              "apiKey": "",
+              "baseUrl": "https://api.openai.com/v1",
+              "modelName": "gpt-4o",
+              "apiStyle": "chat-completions"
+            },
+            "claude": {
+              "apiKey": "",
+              "baseUrl": "https://api.anthropic.com/v1",
+              "modelName": "claude-3-5-sonnet-20240620",
+              "apiStyle": "chat-completions"
+            },
+            "gemini": {
+              "apiKey": "",
+              "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+              "modelName": "gemini-2.5-pro",
+              "apiStyle": "chat-completions"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "defaultModelType": {
+              "type": "string",
+              "enum": [
+                "siliconflow",
+                "openai",
+                "claude",
+                "gemini"
+              ],
+              "description": "聊天、补全和编辑器操作当前使用的模型提供方。"
+            },
+            "ui": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "openOnStartup": {
+                  "type": "boolean",
+                  "description": "VS Code 启动完成后是否自动打开 ZLModel AI 对话面板。"
+                }
+              }
+            },
+            "workspaceRules": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "是否启用工作区项目规则文件。"
+                },
+                "filePath": {
+                  "type": "string",
+                  "description": "工作区规则文件相对路径，默认 `.rules`。"
+                },
+                "includeInCompletions": {
+                  "type": "boolean",
+                  "description": "是否将项目规则注入到行内代码补全。"
+                }
+              }
+            },
+            "commonParams": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "temperature": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "maxTokens": {
+                  "type": "number",
+                  "minimum": 128,
+                  "maximum": 32768
+                },
+                "contextCount": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 50
+                },
+                "requestTimeoutMs": {
+                  "type": "number",
+                  "minimum": 5000,
+                  "maximum": 300000
+                }
+              }
+            },
+            "siliconflow": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "apiKey": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "modelName": {
+                  "type": "string"
+                },
+                "apiStyle": {
+                  "type": "string",
+                  "enum": [
+                    "chat-completions"
+                  ]
+                }
+              }
+            },
+            "openai": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "apiKey": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "modelName": {
+                  "type": "string"
+                },
+                "apiStyle": {
+                  "type": "string",
+                  "enum": [
+                    "chat-completions",
+                    "responses"
+                  ],
+                  "description": "OpenAI 接口风格。GPT-4o 等通用模型可用 chat completions；需要更接近 Codex / 新模型接口时可切换 responses。"
+                }
+              }
+            },
+            "claude": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "apiKey": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "modelName": {
+                  "type": "string"
+                },
+                "apiStyle": {
+                  "type": "string",
+                  "enum": [
+                    "chat-completions"
+                  ]
+                }
+              }
+            },
+            "gemini": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "apiKey": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "modelName": {
+                  "type": "string"
+                },
+                "apiStyle": {
+                  "type": "string",
+                  "enum": [
+                    "chat-completions"
+                  ]
+                }
+              }
+            }
+          },
+          "markdownDescription": "多模型编码助手的持久化配置，也可以通过扩展自带的设置面板进行管理。"
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.5",
+    "@types/vscode": "^1.92.0",
+    "@vscode/vsce": "^3.9.1",
+    "typescript": "^5.6.2",
+    "vsce": "^2.15.0"
+  },
+  "dependencies": {}
+}
